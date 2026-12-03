@@ -1,0 +1,14 @@
+# ASME reference: development use only. Never commit.
+docs/reference/asme/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Browser profile used by --window app
+.browser-profile/
+
+# Test output
+test-results/
+playwright-report/

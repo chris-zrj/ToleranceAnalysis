@@ -38,6 +38,8 @@ VERSION = "0.1.0"
 HEARTBEAT_TIMEOUT = 10.0
 # Silence after the page said bye (a reload sends a new beat within this time).
 BYE_GRACE = 3.0
+# A beat this soon after bye is a late one from the closing page, so it keeps the bye.
+STALE_BEAT = 0.5
 # Longer wait for the first heartbeat (browser start can be slow).
 FIRST_HEARTBEAT_TIMEOUT = 90.0
 
@@ -66,13 +68,26 @@ class State:
         self.last_beat = None  # time of the last heartbeat, None = none yet
         self.started = time.monotonic()
         self.bye = False  # page said it is closing
+        self.bye_at = None  # time of the last bye
         self.quit = False  # File > Exit
         self.lock = threading.Lock()
 
-    def beat(self):
+    def beat(self, now=None):
+        """Record a heartbeat. A beat within STALE_BEAT of a bye does not cancel the bye."""
+        now = time.monotonic() if now is None else now
         with self.lock:
-            self.last_beat = time.monotonic()
+            if self.bye and self.bye_at is not None and now - self.bye_at < STALE_BEAT:
+                return
+            self.last_beat = now
             self.bye = False
+
+    def said_bye(self, now=None):
+        """Record a bye from the page; the silence count starts now."""
+        now = time.monotonic() if now is None else now
+        with self.lock:
+            self.bye = True
+            self.bye_at = now
+            self.last_beat = now
 
 
 STATE = State()
@@ -168,9 +183,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             with STATE.lock:
                 STATE.quit = True
         elif p == "/api/bye":
-            with STATE.lock:
-                STATE.bye = True
-                STATE.last_beat = time.monotonic()
+            STATE.said_bye()
         else:
             return False
         # Read and drop any request body.

@@ -18,8 +18,8 @@
   <script>
     // Keep run.py alive while this page is open.
     if (location.protocol === 'http:') {
-      new Worker('js/heartbeat.worker.js');
-      addEventListener('pagehide', () => navigator.sendBeacon('/api/bye'));
+      const beat = new Worker('js/heartbeat.worker.js');
+      addEventListener('pagehide', () => { beat.terminate(); navigator.sendBeacon('/api/bye'); });
     }
   </script>
   <script type="module" src="js/tests.js"></script>

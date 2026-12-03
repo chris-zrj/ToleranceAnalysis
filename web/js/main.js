@@ -47,7 +47,8 @@ class App {
   _startHeartbeat() {
     if (location.protocol !== 'http:') return;
     try { this.beat = new Worker('js/heartbeat.worker.js'); } catch { /* no server features */ }
-    window.addEventListener('pagehide', () => navigator.sendBeacon?.('/api/bye'));
+    // Stop the beats first, so no late beat follows the bye.
+    window.addEventListener('pagehide', () => { this.beat?.terminate(); navigator.sendBeacon?.('/api/bye'); });
   }
 
   /** File > Exit: stop the server and close the window. */

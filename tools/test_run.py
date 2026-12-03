@@ -182,6 +182,21 @@ class ShouldStopTests(unittest.TestCase):
         self.assertIsNone(run.should_stop(self.st(), 10000.0, no_timeout=True))
         self.assertIsNone(run.should_stop(self.st(last_beat=1.0, bye=True), 10000.0, no_timeout=True))
 
+    def test_late_beat_after_bye_is_ignored(self):
+        s = run.State()
+        s.beat(now=100.0)
+        s.said_bye(now=101.0)
+        s.beat(now=101.2)  # late beat from the closing page
+        self.assertTrue(s.bye)
+        self.assertEqual(run.should_stop(s, 104.1), "window closed")
+
+    def test_reload_beat_cancels_bye(self):
+        s = run.State()
+        s.said_bye(now=101.0)
+        s.beat(now=101.6)  # new page after a reload
+        self.assertFalse(s.bye)
+        self.assertIsNone(run.should_stop(s, 104.1))
+
     def test_quit_always_stops(self):
         self.assertEqual(run.should_stop(self.st(quit=True), 100.0, no_timeout=True), "File > Exit")
 

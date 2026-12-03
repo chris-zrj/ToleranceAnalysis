@@ -85,14 +85,22 @@ def check_lifetime(browser, port):
         pg.wait_for_function("window.app")
         pg.wait_for_timeout(12000)
         check("reload: server still up after 12 s", proc.poll() is None)
+        name = "close page: server exits 3 s after bye (<= 3.3 s with process exit)"
         t0 = time.monotonic()
-        pg.close()
+        # run_before_unload: close like a user closing the tab, so pagehide runs and the bye is sent.
+        pg.close(run_before_unload=True)
         try:
             proc.wait(timeout=6)
             dt = time.monotonic() - t0
-            check("close page: server exits 3 s after bye (<= 3.3 s with process exit)", dt <= 3.3, "%.2f s" % dt)
+            check(name, dt <= 3.3, "%.2f s" % dt)
         except subprocess.TimeoutExpired:
-            check("close page: server exits 3 s after bye (<= 3.3 s with process exit)", False, "still running")
+            # Tell "bye lost or cancelled" (stops at the 10 s heartbeat rule) from "never stops".
+            try:
+                proc.wait(timeout=10)
+                detail = "still running at 6 s; stopped at %.1f s (bye lost or cancelled)" % (time.monotonic() - t0)
+            except subprocess.TimeoutExpired:
+                detail = "still running at 16 s"
+            check(name, False, detail)
         ctx.close()
     finally:
         if proc.poll() is None:

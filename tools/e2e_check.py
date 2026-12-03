@@ -88,11 +88,11 @@ def check_lifetime(browser, port):
         t0 = time.monotonic()
         pg.close()
         try:
-            proc.wait(timeout=3 + 2.5)  # 3 s silence after bye, plus the 0.5 s poll and process exit
+            proc.wait(timeout=6)
             dt = time.monotonic() - t0
-            check("close page: server exits <= 3 s after bye", dt <= 3.0 + 1.0, "%.1f s" % dt)
+            check("close page: server exits 3 s after bye (<= 3.3 s with process exit)", dt <= 3.3, "%.2f s" % dt)
         except subprocess.TimeoutExpired:
-            check("close page: server exits <= 3 s after bye", False, "still running")
+            check("close page: server exits 3 s after bye (<= 3.3 s with process exit)", False, "still running")
         ctx.close()
     finally:
         if proc.poll() is None:

@@ -557,7 +557,7 @@ def run():
         httpd = Server(("127.0.0.1", 0), Handler)  # something else uses the port
     port = httpd.server_address[1]
     url = "http://127.0.0.1:%d/%s" % (port, "tests.html" if opts.tests else "index.html")
-    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    threading.Thread(target=httpd.serve_forever, kwargs={"poll_interval": 0.1}, daemon=True).start()
     print("ToleranceAnalysis: " + url)
     print("Close the window or push Ctrl+C to stop.")
 
@@ -566,7 +566,7 @@ def run():
     reason = ""
     try:
         while True:
-            time.sleep(0.5)
+            time.sleep(0.1)  # short poll keeps the stop within BYE_GRACE of the bye
             with STATE.lock:
                 reason = should_stop(STATE, time.monotonic(), opts.no_timeout) or ""
             if reason:

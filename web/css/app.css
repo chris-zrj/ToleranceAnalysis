@@ -1,0 +1,55 @@
+/* Default token set. All colors live here as custom properties. Themes come later. */
+:root {
+  --face: #d4d0c8; --face2: #e4e1db; --hi: #ffffff; --light: #e8e6e0; --shadow: #808080; --dark: #404040;
+  --text: #000000; --muted: #505050; --window: #ffffff; --wtext: #000000;
+  --sel: #0a246a; --seltext: #ffffff; --title1: #0a246a; --title2: #3a6ea5; --titletext: #ffffff;
+  --err: #c00000; --focus: #000000; --ok: #1a7f37; --backdrop: rgba(0, 0, 0, 0.25); --scrim: rgba(0, 0, 0, 0.35);
+  --font: 11px/1.3 Tahoma, Verdana, "Segoe UI", Geneva, sans-serif;
+  --mono: 11px/1.3 Consolas, "Lucida Console", "Courier New", monospace;
+  --page-bg: var(--face);
+  --title-bg: linear-gradient(90deg, var(--title1), var(--title2));
+  --raised: inset -1px -1px var(--dark), inset 1px 1px var(--hi), inset -2px -2px var(--shadow), inset 2px 2px var(--light);
+  --sunken: inset 1px 1px var(--shadow), inset -1px -1px var(--hi), inset 2px 2px var(--dark), inset -2px -2px var(--light);
+  --pressed: inset 1px 1px var(--dark), inset -1px -1px var(--hi), inset 2px 2px var(--shadow), inset -2px -2px var(--light);
+  --frame: inset -1px -1px var(--dark), inset 1px 1px var(--light), inset -2px -2px var(--shadow), inset 2px 2px var(--hi);
+  --pop: 3px 3px 0 var(--backdrop);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: var(--page-bg); color: var(--text); font: var(--font); overflow: hidden; }
+.num { font: var(--mono); }
+.err { color: var(--err); }
+.right { display: flex; justify-content: flex-end; align-items: center; gap: 6px; margin-top: 8px; }
+
+button { font: var(--font); color: var(--text); background: var(--face); border: none; padding: 3px 8px 4px; min-height: 22px;
+  cursor: default; white-space: nowrap; box-shadow: var(--raised); }
+button:active:not(:disabled) { box-shadow: var(--pressed); padding: 4px 7px 3px 9px; }
+button:focus-visible { outline: 1px dotted var(--focus); outline-offset: -4px; }
+button:disabled { color: var(--shadow); }
+.sunken { box-shadow: var(--sunken); }
+
+/* menu bar */
+#menubar { height: 20px; display: flex; align-items: stretch; background: var(--face); border-bottom: 1px solid var(--shadow); user-select: none; position: relative; z-index: 30; }
+.menu { position: relative; }
+.menu > .mtitle { padding: 3px 8px; height: 20px; }
+.menu.open > .mtitle, .menu > .mtitle:hover { background: var(--sel); color: var(--seltext); }
+.mlist { position: absolute; top: 20px; left: 0; min-width: 180px; background: var(--face); padding: 2px; display: none; box-shadow: var(--frame), var(--pop); }
+.menu.open > .mlist { display: block; }
+.mitem { display: flex; align-items: center; padding: 3px 8px; white-space: nowrap; }
+.mitem:hover { background: var(--sel); color: var(--seltext); }
+
+/* layout */
+#main { position: absolute; top: 20px; bottom: 22px; left: 0; right: 0; background: var(--window); }
+#status { position: absolute; bottom: 0; left: 0; right: 0; height: 22px; display: flex; align-items: center; gap: 2px; padding: 1px 2px; background: var(--face); white-space: nowrap; overflow: hidden; }
+#status .pane { box-shadow: inset 1px 1px var(--shadow), inset -1px -1px var(--hi); padding: 2px 6px; height: 19px; overflow: hidden; text-overflow: ellipsis; flex: 1; }
+#status .pane:empty { display: none; }
+
+/* dialogs */
+dialog.window { max-width: 600px; padding: 3px; background: var(--face); color: var(--text); border: none; box-shadow: var(--frame), var(--pop); }
+dialog::backdrop { background: var(--backdrop); }
+.window .title { background: var(--title-bg); color: var(--titletext); font-weight: bold; padding: 3px 4px; }
+.window .body { padding: 8px; }
+.update-dlg { width: 520px; }
+.update-list { background: var(--window); color: var(--wtext); max-height: 180px; overflow: auto; padding: 4px 6px; margin: 4px 0; }
+.stopped { position: fixed; inset: 0; z-index: 100; background: var(--scrim); display: flex; align-items: center; justify-content: center; }
+.stopped .window { width: 380px; padding: 12px; background: var(--face); box-shadow: var(--frame), var(--pop); }

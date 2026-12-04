@@ -12,3 +12,6 @@ __pycache__/
 # Test output
 test-results/
 playwright-report/
+
+# Claude Code worktrees
+.claude/worktrees/
